@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Login</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center">
+
+<div class="bg-white/60 backdrop-blur-xl p-10 rounded-3xl shadow-xl w-[380px]">
+
+<h2 class="text-3xl font-bold text-center text-indigo-700 mb-6">
+Student Login
+</h2>
+
+<form id="loginForm" class="space-y-5">
+
+<div>
+<label class="block text-sm text-gray-600 mb-1">
+Registration ID
+</label>
+
+<input id="regId"
+type="text"
+placeholder="Enter Registration ID"
+class="w-full p-3 border rounded-xl focus:ring focus:ring-indigo-300"
+required />
+
+<p id="campusPreview" class="text-sm text-indigo-600 mt-1"></p>
+</div>
+
+<div>
+<label class="block text-sm text-gray-600 mb-1">
+Password
+</label>
+
+<div class="relative">
+
+<input id="password"
+type="password"
+placeholder="Password"
+class="w-full p-3 border rounded-xl focus:ring focus:ring-indigo-300 pr-10"
+required />
+
+<button type="button"
+onclick="togglePassword()"
+class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-600">
+👁️
+</button>
+
+</div>
+</div>
+
+<button type="submit"
+class="w-full bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-xl">
+Login
+</button>
+
+</form>
+
+<p id="errorMsg" class="text-center text-red-600 mt-2 hidden"></p>
+
+</div>
+
+<script>
+
+
+function togglePassword(){
+ const inp = document.getElementById("password");
+ inp.type = inp.type === "password" ? "text" : "password";
+}
+
+
+
+function detectCampus(regId){
+
+ const code = regId.substring(2,5);
+
+ if(code === "200") return "Bachupally";
+ if(code === "000") return "Vijayawada";
+ if(code === "100") return "Aziznagar";
+
+ return null;
+}
+
+/* SHOW CAMPUS WHILE TYPING */
+
+document.getElementById("regId").addEventListener("input", function(){
+
+ const regId = this.value.toUpperCase();
+ const campus = detectCampus(regId);
+
+ if(campus){
+  document.getElementById("campusPreview").textContent =
+  "Detected Campus: " + campus;
+ }
+ else{
+  document.getElementById("campusPreview").textContent = "";
+ }
+
+});
+
+
+
+document.getElementById("loginForm").addEventListener("submit", function(e){
+
+ e.preventDefault();
+
+ const regId = document.getElementById("regId").value.trim().toUpperCase();
+ const pwd = document.getElementById("password").value;
+ const error = document.getElementById("errorMsg");
+
+ const campus = detectCampus(regId);
+
+ if(!campus){
+  error.textContent = "Invalid Registration ID";
+  error.classList.remove("hidden");
+  return;
+ }
+
+ error.classList.add("hidden");
+
+ const name = encodeURIComponent("Student Name");
+
+ const url =
+ `student-dashboard.html?regId=${encodeURIComponent(regId)}&name=${name}&campus=${encodeURIComponent(campus)}`;
+
+ window.location.href = url;
+
+});
+
+</script>
+
+</body>
+</html>

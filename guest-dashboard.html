@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guest Menu & Pre-order — KL Canteen</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-6">
+
+<div class="max-w-4xl mx-auto">
+
+<!-- HEADER -->
+<div class="flex justify-between items-center mb-6">
+<div>
+<h1 class="text-2xl font-bold text-indigo-700">Guest — Menu Preview</h1>
+<p class="text-sm text-gray-600">Browse and pre-order without login</p>
+</div>
+
+<a href="index.html"
+class="px-3 py-2 border rounded text-indigo-700 hover:bg-indigo-50">
+Portal
+</a>
+</div>
+
+
+<!-- MENU -->
+<section class="bg-white p-5 rounded-lg shadow mb-6">
+
+<div class="flex justify-between mb-3">
+<h2 class="font-semibold text-lg">Menu</h2>
+<span class="text-sm text-gray-500">Tap item to pre-order</span>
+</div>
+
+<div id="menuListGuest"
+class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+</section>
+
+
+<!-- PREORDER -->
+<section class="bg-white p-5 rounded-lg shadow">
+
+<h2 class="font-semibold mb-3">Place Pre-order (Guest)</h2>
+
+<form id="guestPreForm" class="space-y-3">
+
+<div>
+<label class="text-sm text-gray-600">Name (optional)</label>
+<input id="guestName"
+type="text"
+placeholder="Your name"
+class="w-full p-2 border rounded">
+</div>
+
+<div>
+<label class="text-sm text-gray-600">Item</label>
+<select id="guestMenuSelect"
+required
+class="w-full p-2 border rounded"></select>
+</div>
+
+<div class="grid grid-cols-2 gap-2">
+
+<div>
+<label class="text-sm text-gray-600">Quantity</label>
+<input id="guestQty"
+type="number"
+min="1"
+value="1"
+class="w-full p-2 border rounded"
+required>
+</div>
+
+<div>
+<label class="text-sm text-gray-600">Pickup Date</label>
+<input id="guestDate"
+type="date"
+class="w-full p-2 border rounded"
+required>
+</div>
+
+</div>
+
+<div>
+<label class="text-sm text-gray-600">Pickup Time</label>
+<input id="guestTime"
+type="time"
+class="w-full p-2 border rounded"
+required>
+</div>
+
+<div class="flex gap-2">
+
+<button type="submit"
+class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+Place Order
+</button>
+
+<button id="guestClear"
+type="button"
+class="px-4 py-2 border rounded">
+Clear
+</button>
+
+</div>
+
+</form>
+
+<hr class="my-4">
+
+<h3 class="font-semibold">Your Orders</h3>
+<div id="guestTxnList"
+class="mt-3 text-sm space-y-2"></div>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* ---------------------------
+GET MENU FROM ADMIN STORAGE
+--------------------------- */
+
+function getMenu(){
+return JSON.parse(localStorage.getItem("canteen_menu") || "[]")
+}
+
+
+/* ---------------------------
+GUEST SESSION
+--------------------------- */
+
+let guestId = localStorage.getItem("guest_id")
+
+if(!guestId){
+
+guestId = "G" + Date.now()
+
+localStorage.setItem("guest_id",guestId)
+
+}
+
+const TXN_KEY = `txns_guest_${guestId}`
+
+
+const menuListGuest = document.getElementById("menuListGuest")
+const guestMenuSelect = document.getElementById("guestMenuSelect")
+const guestTxnList = document.getElementById("guestTxnList")
+
+
+/* ---------------------------
+RENDER MENU
+--------------------------- */
+
+function renderMenuGuest(){
+
+const MENU = getMenu()
+
+menuListGuest.innerHTML=""
+guestMenuSelect.innerHTML=""
+
+MENU.forEach(item=>{
+
+const div = document.createElement("div")
+
+div.className="p-3 border rounded flex justify-between items-center"
+
+div.innerHTML=`
+<div>
+<div class="font-medium">${item.name}</div>
+<div class="text-xs text-gray-500">₹ ${item.price}</div>
+</div>
+
+<button class="px-2 py-1 bg-indigo-600 text-white rounded text-sm">
+Select
+</button>
+`
+
+div.querySelector("button").onclick = () => {
+
+guestMenuSelect.value = item.id
+document.getElementById("guestQty").focus()
+
+}
+
+menuListGuest.appendChild(div)
+
+
+const opt = document.createElement("option")
+
+opt.value = item.id
+opt.textContent = `${item.name} — ₹ ${item.price}`
+
+guestMenuSelect.appendChild(opt)
+
+})
+
+}
+
+
+/* ---------------------------
+LOCAL STORAGE HELPERS
+--------------------------- */
+
+function readTxns(){
+
+return JSON.parse(localStorage.getItem(TXN_KEY) || "[]")
+
+}
+
+function writeTxns(arr){
+
+localStorage.setItem(TXN_KEY,JSON.stringify(arr))
+
+}
+
+
+/* ---------------------------
+PLACE ORDER
+--------------------------- */
+
+document.getElementById("guestPreForm").addEventListener("submit",e=>{
+
+e.preventDefault()
+
+const name = document.getElementById("guestName").value.trim() || "Guest"
+
+const itemId = guestMenuSelect.value
+
+const qty = Math.max(1,parseInt(document.getElementById("guestQty").value))
+
+const date = document.getElementById("guestDate").value
+
+const time = document.getElementById("guestTime").value
+
+if(!itemId || !date || !time){
+
+alert("Please select item, date and time")
+
+return
+
+}
+
+
+const today = new Date().toISOString().split("T")[0]
+
+if(date < today){
+
+alert("Pickup date cannot be in the past")
+
+return
+
+}
+
+
+const MENU = getMenu()
+
+const item = MENU.find(m=>m.id===itemId)
+
+const total = item.price * qty
+
+
+const token = "PAY-" + Math.floor(100000 + Math.random()*900000)
+
+
+const arr = readTxns()
+
+arr.unshift({
+
+id:"T"+Date.now(),
+itemName:item.name,
+qty,
+total,
+dateTime:`${date} ${time}`,
+status:"Pending Payment",
+notes:`Token: ${token}`
+
+})
+
+writeTxns(arr)
+
+renderGuestTxns()
+
+alert("Order placed! Please confirm payment.")
+
+document.getElementById("guestPreForm").reset()
+
+})
+
+
+/* ---------------------------
+RENDER TRANSACTIONS
+--------------------------- */
+
+function renderGuestTxns(){
+
+const arr = readTxns()
+
+if(arr.length===0){
+
+guestTxnList.innerHTML="<p class='text-gray-500'>No orders yet.</p>"
+
+return
+
+}
+
+guestTxnList.innerHTML=""
+
+arr.forEach((t,i)=>{
+
+let color="text-orange-600"
+
+if(t.status==="Paid") color="text-green-600"
+
+const div = document.createElement("div")
+
+div.className="p-3 border rounded flex justify-between"
+
+div.innerHTML=`
+
+<div>
+
+<div class="font-medium">${t.itemName} × ${t.qty}</div>
+<div class="text-xs text-gray-500">${t.dateTime}</div>
+<div class="text-xs text-blue-600">${t.notes}</div>
+
+<div class="text-xs ${color}">
+${t.status}
+</div>
+
+</div>
+
+<div class="text-right">
+
+<div>₹ ${t.total}</div>
+
+${
+t.status==="Pending Payment"
+? `<button onclick="confirmPayment(${i})"
+class="bg-green-600 text-white px-2 py-1 rounded text-sm">
+Confirm Payment
+</button>`
+: `<span class="text-green-600 text-sm">Paid</span>`
+}
+
+</div>
+`
+
+guestTxnList.appendChild(div)
+
+})
+
+}
+
+
+/* ---------------------------
+CONFIRM PAYMENT
+--------------------------- */
+
+function confirmPayment(index){
+
+const arr = readTxns()
+
+arr[index].status = "Paid"
+
+writeTxns(arr)
+
+renderGuestTxns()
+
+alert("Payment verified successfully!")
+
+}
+
+
+/* ---------------------------
+CLEAR FORM
+--------------------------- */
+
+document.getElementById("guestClear").onclick = () => {
+
+document.getElementById("guestPreForm").reset()
+
+}
+
+
+/* ---------------------------
+AUTO REFRESH
+--------------------------- */
+
+setInterval(renderGuestTxns,3000)
+
+
+/* ---------------------------
+INIT
+--------------------------- */
+
+renderMenuGuest()
+renderGuestTxns()
+
+</script>
+
+</body>
+</html>

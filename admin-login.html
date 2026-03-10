@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Login</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-gray-100 to-gray-300 min-h-screen flex items-center justify-center">
+
+<div class="bg-white p-8 rounded-2xl shadow-xl w-[380px]">
+
+<h2 class="text-2xl font-bold text-center text-gray-800 mb-5">
+Admin Login
+</h2>
+
+<form id="adminForm" class="space-y-4">
+
+<!-- ADMIN ID -->
+<div>
+<input
+id="adminId"
+type="text"
+placeholder="Admin ID"
+class="w-full p-3 border rounded-xl focus:ring focus:ring-gray-300"
+required
+/>
+</div>
+
+<!-- PASSWORD -->
+<div class="relative">
+
+<input
+id="adminPass"
+type="password"
+placeholder="Password"
+class="w-full p-3 border rounded-xl pr-10 focus:ring focus:ring-gray-300"
+required
+/>
+
+<button
+type="button"
+onclick="togglePassword()"
+class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-600"
+>
+👁️
+</button>
+
+</div>
+
+<!-- LOGIN BUTTON -->
+<button
+id="loginBtn"
+type="submit"
+class="w-full bg-gray-800 text-white p-3 rounded-xl hover:bg-gray-900 transition"
+>
+Login
+</button>
+
+</form>
+
+<p id="errorMsg" class="text-red-600 text-center text-sm mt-3 hidden"></p>
+
+<p class="text-sm text-gray-600 mt-4 text-center">
+Demo Login: <strong>ADMIN / admin123</strong>
+</p>
+
+</div>
+
+<script>
+
+/* PASSWORD TOGGLE */
+
+function togglePassword(){
+
+const pass=document.getElementById("adminPass")
+
+pass.type=pass.type==="password"?"text":"password"
+
+}
+
+/* AUTO CAPITALIZE ADMIN ID */
+
+document.getElementById("adminId").addEventListener("input",function(){
+
+this.value=this.value.toUpperCase()
+
+})
+
+
+/* LOGIN VALIDATION */
+
+document.getElementById("adminForm").addEventListener("submit",function(e){
+
+e.preventDefault()
+
+const id=document.getElementById("adminId").value.trim()
+const pass=document.getElementById("adminPass").value
+const error=document.getElementById("errorMsg")
+const btn=document.getElementById("loginBtn")
+
+if(id.length<3){
+
+error.textContent="Invalid Admin ID"
+error.classList.remove("hidden")
+return
+
+}
+
+if(pass.length<4){
+
+error.textContent="Password must be at least 4 characters"
+error.classList.remove("hidden")
+return
+
+}
+
+error.classList.add("hidden")
+
+/* LOADING BUTTON */
+
+btn.textContent="Logging in..."
+btn.disabled=true
+
+setTimeout(()=>{
+
+window.location.href=
+`admin-dashboard.html?admin=${encodeURIComponent(id)}&name=${encodeURIComponent("Administrator")}`
+
+},800)
+
+})
+
+</script>
+
+</body>
+</html>

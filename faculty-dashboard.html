@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Faculty Menu & Pre-order — KL Canteen</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-6">
+
+<div class="max-w-4xl mx-auto">
+
+<!-- HEADER -->
+<div class="flex items-center justify-between mb-6">
+<div>
+<h1 class="text-3xl font-bold text-indigo-700">Faculty Dashboard</h1>
+<p id="facultyInfo" class="text-sm text-gray-600">Loading...</p>
+</div>
+
+<a href="index.html"
+class="px-3 py-2 rounded bg-red-500 text-white hover:bg-red-600">
+Logout
+</a>
+</div>
+
+
+<!-- MENU -->
+<section class="bg-white p-5 rounded-xl shadow mb-6">
+
+<div class="flex justify-between mb-3">
+<h2 class="text-xl font-semibold">Food Menu</h2>
+<span class="text-sm text-gray-500">Tap an item to pre-order</span>
+</div>
+
+<div id="menuList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+</section>
+
+
+<!-- PREORDER FORM -->
+<section class="bg-white p-5 rounded-xl shadow">
+
+<h2 class="text-xl font-semibold mb-3">Place Pre-order</h2>
+
+<form id="preForm" class="space-y-3">
+
+<div>
+<label class="text-sm text-gray-600">Item</label>
+<select id="menuSelect" required class="w-full p-2 border rounded"></select>
+</div>
+
+<div class="grid grid-cols-2 gap-2">
+
+<div>
+<label class="text-sm text-gray-600">Quantity</label>
+<input id="qty" type="number" min="1" value="1"
+class="w-full p-2 border rounded" required>
+</div>
+
+<div>
+<label class="text-sm text-gray-600">Pickup Date</label>
+<input id="date" type="date"
+class="w-full p-2 border rounded" required>
+</div>
+
+</div>
+
+<div>
+<label class="text-sm text-gray-600">Pickup Time</label>
+<input id="time" type="time"
+class="w-full p-2 border rounded" required>
+</div>
+
+<div>
+<label class="text-sm text-gray-600">Notes (optional)</label>
+<input id="notes" type="text"
+placeholder="No onions, extra spicy etc."
+class="w-full p-2 border rounded">
+</div>
+
+<button class="px-4 py-2 bg-blue-600 text-white rounded w-full hover:bg-blue-700">
+Submit Pre-order
+</button>
+
+</form>
+
+<hr class="my-5">
+
+<h3 class="text-lg font-semibold mb-2">Your Transactions</h3>
+<div id="txnList" class="space-y-3 text-sm"></div>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* ------------------------------
+FACULTY SESSION INFO
+------------------------------ */
+
+const q = Object.fromEntries(new URLSearchParams(location.search))
+
+const facId = q.facId || "FAC001"
+const facName = q.name || "Faculty Member"
+
+document.getElementById("facultyInfo").textContent =
+`${facName} (ID: ${facId})`
+
+const TXN_KEY = `txns_fac_${facId}`
+
+
+/* ------------------------------
+GET MENU FROM ADMIN STORAGE
+------------------------------ */
+
+function getMenu(){
+return JSON.parse(localStorage.getItem("canteen_menu") || "[]")
+}
+
+const menuList = document.getElementById("menuList")
+const menuSelect = document.getElementById("menuSelect")
+const txnList = document.getElementById("txnList")
+
+
+/* ------------------------------
+RENDER MENU
+------------------------------ */
+
+function renderMenu(){
+
+const menu = getMenu()
+
+menuList.innerHTML = ""
+menuSelect.innerHTML = ""
+
+menu.forEach(item=>{
+
+const card = document.createElement("div")
+
+card.className="p-4 border rounded-xl flex justify-between items-center"
+
+card.innerHTML=`
+<div>
+<h4 class="font-semibold">${item.name}</h4>
+<p class="text-sm text-gray-600">₹ ${item.price}</p>
+</div>
+<button class="px-3 py-1 bg-blue-600 text-white rounded text-sm">
+Select
+</button>
+`
+
+card.querySelector("button").addEventListener("click",()=>{
+
+menuSelect.value = item.id
+document.getElementById("qty").focus()
+
+})
+
+menuList.appendChild(card)
+
+
+const opt = document.createElement("option")
+
+opt.value = item.id
+opt.textContent = `${item.name} — ₹${item.price}`
+
+menuSelect.appendChild(opt)
+
+})
+
+}
+
+
+/* ------------------------------
+LOCAL STORAGE HELPERS
+------------------------------ */
+
+function getTxns(){
+
+return JSON.parse(localStorage.getItem(TXN_KEY) || "[]")
+
+}
+
+function saveTxns(arr){
+
+localStorage.setItem(TXN_KEY,JSON.stringify(arr))
+
+}
+
+
+/* ------------------------------
+SUBMIT PREORDER
+------------------------------ */
+
+document.getElementById("preForm").addEventListener("submit",e=>{
+
+e.preventDefault()
+
+const itemId = menuSelect.value
+const qty = parseInt(document.getElementById("qty").value)
+const date = document.getElementById("date").value
+const time = document.getElementById("time").value
+const notes = document.getElementById("notes").value.trim()
+
+const menu = getMenu()
+const item = menu.find(m=>m.id===itemId)
+
+if(!item) return alert("Invalid item")
+
+const total = item.price * qty
+
+
+const today = new Date().toISOString().split("T")[0]
+
+if(date < today){
+alert("Pickup date cannot be in the past")
+return
+}
+
+if(date === today){
+
+const now = new Date()
+
+const [h,m] = time.split(":").map(Number)
+
+const selected = new Date()
+
+selected.setHours(h,m,0,0)
+
+if(selected < now){
+
+alert("Pickup time cannot be in the past")
+return
+
+}
+
+}
+
+
+const txn = {
+
+id:"T"+Date.now(),
+itemName:item.name,
+qty,
+total,
+dateTime:`${date} ${time}`,
+notes,
+status:"Pending"
+
+}
+
+const all = getTxns()
+
+all.unshift(txn)
+
+saveTxns(all)
+
+renderTxns()
+
+alert("Pre-order submitted successfully")
+
+document.getElementById("preForm").reset()
+
+})
+
+
+/* ------------------------------
+RENDER TRANSACTIONS
+------------------------------ */
+
+function renderTxns(){
+
+const all = getTxns()
+
+if(all.length===0){
+
+txnList.innerHTML="<p class='text-gray-500'>No transactions yet.</p>"
+
+return
+
+}
+
+txnList.innerHTML=""
+
+all.forEach(t=>{
+
+let color="text-blue-600"
+
+if(t.status==="Pending") color="text-orange-600"
+if(t.status==="Ready") color="text-green-600"
+
+const div = document.createElement("div")
+
+div.className="p-3 border rounded-xl flex justify-between"
+
+div.innerHTML=`
+
+<div>
+
+<strong>${t.itemName}</strong> × ${t.qty}<br>
+<span class="text-xs text-gray-600">${t.dateTime}</span><br>
+<span class="text-xs text-gray-500">${t.notes || ""}</span>
+
+</div>
+
+<div class="text-right">
+
+₹ ${t.total}<br>
+<span class="text-xs ${color}">${t.status}</span>
+
+</div>
+
+`
+
+txnList.appendChild(div)
+
+})
+
+}
+
+
+/* ------------------------------
+AUTO REFRESH
+------------------------------ */
+
+setInterval(renderTxns,3000)
+
+
+/* ------------------------------
+INIT
+------------------------------ */
+
+renderMenu()
+renderTxns()
+
+</script>
+
+</body>
+</html>

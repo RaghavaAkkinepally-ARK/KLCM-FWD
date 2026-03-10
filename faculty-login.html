@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Faculty Login</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 to-teal-100 min-h-screen flex items-center justify-center">
+
+<div class="bg-white/80 backdrop-blur p-8 rounded-2xl shadow-xl w-[380px]">
+
+<h2 class="text-2xl font-bold text-center text-teal-700 mb-5">
+Faculty Login
+</h2>
+
+<form id="facultyForm" class="space-y-4">
+
+<!-- FACULTY ID -->
+<input
+id="facId"
+type="text"
+placeholder="Faculty ID"
+class="w-full p-3 border rounded-xl focus:ring focus:ring-teal-300"
+required
+/>
+
+<!-- PASSWORD -->
+<div class="relative">
+
+<input
+id="facPass"
+type="password"
+placeholder="Password"
+class="w-full p-3 border rounded-xl pr-10 focus:ring focus:ring-teal-300"
+required
+/>
+
+<button
+type="button"
+onclick="togglePassword()"
+class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-600">
+👁️
+</button>
+
+</div>
+
+<!-- LOGIN BUTTON -->
+<button
+id="loginBtn"
+type="submit"
+class="w-full bg-teal-600 text-white p-3 rounded-xl hover:bg-teal-700 transition">
+Login
+</button>
+
+</form>
+
+<p id="errorMsg" class="text-red-600 text-center text-sm mt-3 hidden"></p>
+
+<p class="text-sm text-gray-600 mt-4 text-center">
+Demo Login: <strong>FAC001 / password</strong>
+</p>
+
+</div>
+
+
+<script>
+
+/* PASSWORD TOGGLE */
+function togglePassword(){
+const pass=document.getElementById("facPass")
+pass.type=pass.type==="password"?"text":"password"
+}
+
+/* AUTO CAPITALIZE FACULTY ID */
+document.getElementById("facId").addEventListener("input",function(){
+this.value=this.value.toUpperCase()
+})
+
+
+/* LOGIN VALIDATION */
+document.getElementById("facultyForm").addEventListener("submit",function(e){
+
+e.preventDefault()
+
+const id=document.getElementById("facId").value.trim()
+const pass=document.getElementById("facPass").value
+const error=document.getElementById("errorMsg")
+const btn=document.getElementById("loginBtn")
+
+if(id.length<3){
+error.textContent="Invalid Faculty ID"
+error.classList.remove("hidden")
+return
+}
+
+if(pass.length<3){
+error.textContent="Password too short"
+error.classList.remove("hidden")
+return
+}
+
+error.classList.add("hidden")
+
+/* LOADING BUTTON */
+btn.textContent="Logging in..."
+btn.disabled=true
+
+setTimeout(()=>{
+
+const url=`faculty-dashboard.html?facId=${encodeURIComponent(id)}&name=${encodeURIComponent("Faculty Member")}`
+
+window.location.href=url
+
+},800)
+
+})
+
+</script>
+
+</body>
+</html>

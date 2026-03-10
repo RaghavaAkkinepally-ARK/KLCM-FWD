@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-6">
+
+<div class="max-w-5xl mx-auto">
+
+<!-- HEADER -->
+<header class="flex items-center justify-between mb-6">
+
+<div>
+<h1 class="text-3xl font-bold text-indigo-700">KL Canteen Admin</h1>
+<p class="text-gray-500 text-sm">Canteen Management Dashboard</p>
+</div>
+
+<a href="index.html"
+class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
+Logout
+</a>
+
+</header>
+
+
+<!-- STATS -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+
+<div class="bg-white p-5 rounded-lg shadow">
+<p class="text-gray-500 text-sm">Student Orders</p>
+<p id="studentCount" class="text-2xl font-bold text-indigo-700">0</p>
+</div>
+
+<div class="bg-white p-5 rounded-lg shadow">
+<p class="text-gray-500 text-sm">Faculty Orders</p>
+<p id="facultyCount" class="text-2xl font-bold text-indigo-700">0</p>
+</div>
+
+<div class="bg-white p-5 rounded-lg shadow">
+<p class="text-gray-500 text-sm">Guest Orders</p>
+<p id="guestCount" class="text-2xl font-bold text-indigo-700">0</p>
+</div>
+
+</section>
+
+
+<!-- ADMIN OPTIONS -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+<!-- Manage Menu -->
+<div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+
+<h2 class="text-lg font-semibold mb-2">Manage Menu</h2>
+
+<p class="text-gray-600 text-sm mb-3">
+Add, edit, or remove food items from the digital menu.
+</p>
+
+<a href="admin-transactions.html#menu"
+class="inline-block px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">
+Open Menu Panel
+</a>
+
+</div>
+
+
+<!-- Order History -->
+<div class="bg-white p-6 rounded-lg shadow hover:shadow-lg transition">
+
+<h2 class="text-lg font-semibold mb-2">Order History</h2>
+
+<p class="text-gray-600 text-sm mb-3">
+View transactions from Students, Faculty, and Guests.
+</p>
+
+<a href="admin-transactions.html"
+class="inline-block px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+View Transactions
+</a>
+
+</div>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* -------------------------------
+COUNT ORDERS FROM LOCAL STORAGE
+-------------------------------- */
+
+function countOrders(prefix){
+
+let total = 0
+
+Object.keys(localStorage).forEach(key=>{
+
+if(key.startsWith(prefix)){
+
+const arr = JSON.parse(localStorage.getItem(key) || "[]")
+
+total += arr.length
+
+}
+
+})
+
+return total
+
+}
+
+function updateStats(){
+
+document.getElementById("studentCount").textContent =
+countOrders("txns_student_")
+
+document.getElementById("facultyCount").textContent =
+countOrders("txns_fac_")
+
+document.getElementById("guestCount").textContent =
+countOrders("txns_guest_")
+
+}
+
+updateStats()
+
+/* AUTO REFRESH EVERY 3 SECONDS */
+
+setInterval(updateStats,3000)
+
+</script>
+
+</body>
+</html>

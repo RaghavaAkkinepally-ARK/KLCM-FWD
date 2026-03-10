@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin — All Transactions</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-6">
+
+<div class="max-w-6xl mx-auto">
+
+<!-- HEADER -->
+<div class="flex justify-between items-center mb-6">
+<h1 class="text-3xl font-bold text-indigo-700">Admin Control Panel</h1>
+
+<a href="index.html"
+class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
+Logout
+</a>
+</div>
+
+
+<!-- MENU MANAGEMENT -->
+<section class="mb-10 bg-white shadow p-6 rounded-xl">
+
+<h2 class="text-2xl font-semibold mb-4">Manage Menu</h2>
+
+<div class="flex gap-3 mb-4">
+
+<input id="newName"
+placeholder="Item name"
+class="border p-2 rounded w-1/2"/>
+
+<input id="newPrice"
+type="number"
+placeholder="Price"
+class="border p-2 rounded w-1/4"/>
+
+<button onclick="addItem()"
+class="bg-green-600 text-white px-4 rounded hover:bg-green-700">
+Add Item
+</button>
+
+</div>
+
+<div id="menuListAdmin" class="space-y-2"></div>
+
+</section>
+
+
+<p class="text-gray-600 mb-6">
+Below are transactions from Students, Faculty and Guests.
+Dashboard updates automatically.
+</p>
+
+
+<!-- STUDENT TRANSACTIONS -->
+<section class="mb-8 bg-white shadow p-6 rounded-xl">
+
+<h2 class="text-xl font-semibold mb-4">Student Transactions</h2>
+
+<div id="studentTxns" class="space-y-3 text-sm"></div>
+
+</section>
+
+
+<!-- FACULTY TRANSACTIONS -->
+<section class="mb-8 bg-white shadow p-6 rounded-xl">
+
+<h2 class="text-xl font-semibold mb-4">Faculty Transactions</h2>
+
+<div id="facultyTxns" class="space-y-3 text-sm"></div>
+
+</section>
+
+
+<!-- GUEST TRANSACTIONS -->
+<section class="mb-8 bg-white shadow p-6 rounded-xl">
+
+<h2 class="text-xl font-semibold mb-4">Guest Transactions</h2>
+
+<div id="guestTxns" class="space-y-3 text-sm"></div>
+
+</section>
+
+
+</div>
+
+
+<script>
+
+/* -----------------------------
+DEFAULT MENU
+----------------------------- */
+
+if(!localStorage.getItem("canteen_menu")){
+
+localStorage.setItem("canteen_menu",JSON.stringify([
+
+{ id:"m1",name:"Veg Thali",price:60 },
+{ id:"m2",name:"Chicken Biryani",price:100 },
+{ id:"m3",name:"Coffee",price:25 },
+{ id:"m4",name:"Sandwich",price:40 }
+
+]))
+
+}
+
+
+/* -----------------------------
+CREATE TRANSACTION CARD
+----------------------------- */
+
+function createCard(title,qty,total,datetime,status,notes){
+
+let color="text-blue-600"
+
+if(status==="Pending") color="text-orange-600"
+if(status==="Paid") color="text-green-600"
+
+return `
+<div class="p-3 border rounded-xl flex justify-between">
+
+<div>
+
+<strong>${title}</strong> × ${qty}<br>
+
+<span class="text-xs text-gray-600">${datetime}</span><br>
+
+<span class="text-xs text-gray-500">${notes||""}</span>
+
+</div>
+
+<div class="text-right">
+
+₹ ${total}<br>
+
+<span class="text-xs ${color}">${status}</span>
+
+</div>
+
+</div>
+`
+
+}
+
+
+/* -----------------------------
+LOAD STUDENT TRANSACTIONS
+----------------------------- */
+
+function loadStudentTxns(){
+
+const container=document.getElementById("studentTxns")
+
+container.innerHTML=""
+
+const keys=Object.keys(localStorage)
+.filter(k=>k.startsWith("txns_student_"))
+
+if(keys.length===0){
+
+container.innerHTML="<p class='text-gray-500'>No student transactions.</p>"
+
+return
+}
+
+keys.forEach(key=>{
+
+const id=key.replace("txns_student_","")
+
+const list=JSON.parse(localStorage.getItem(key)||"[]")
+
+container.innerHTML+=`<h3 class="font-semibold mb-2">Student: ${id}</h3>`
+
+list.forEach(t=>{
+
+container.innerHTML+=createCard(
+t.itemName,t.qty,t.total,t.dateTime,t.status,t.notes)
+
+})
+
+container.innerHTML+=`<hr class="my-4">`
+
+})
+
+}
+
+
+/* -----------------------------
+LOAD FACULTY TRANSACTIONS
+----------------------------- */
+
+function loadFacultyTxns(){
+
+const container=document.getElementById("facultyTxns")
+
+container.innerHTML=""
+
+const keys=Object.keys(localStorage)
+.filter(k=>k.startsWith("txns_fac_"))
+
+if(keys.length===0){
+
+container.innerHTML="<p class='text-gray-500'>No faculty transactions.</p>"
+
+return
+}
+
+keys.forEach(key=>{
+
+const id=key.replace("txns_fac_","")
+
+const list=JSON.parse(localStorage.getItem(key)||"[]")
+
+container.innerHTML+=`<h3 class="font-semibold mb-2">Faculty: ${id}</h3>`
+
+list.forEach(t=>{
+
+container.innerHTML+=createCard(
+t.itemName,t.qty,t.total,t.dateTime,t.status,t.notes)
+
+})
+
+container.innerHTML+=`<hr class="my-4">`
+
+})
+
+}
+
+
+/* -----------------------------
+LOAD GUEST TRANSACTIONS
+----------------------------- */
+
+function loadGuestTxns(){
+
+const container=document.getElementById("guestTxns")
+
+container.innerHTML=""
+
+const keys=Object.keys(localStorage)
+.filter(k=>k.startsWith("txns_guest_"))
+
+if(keys.length===0){
+
+container.innerHTML="<p class='text-gray-500'>No guest transactions.</p>"
+
+return
+}
+
+keys.forEach(key=>{
+
+const id=key.replace("txns_guest_","")
+
+const list=JSON.parse(localStorage.getItem(key)||"[]")
+
+container.innerHTML+=`<h3 class="font-semibold mb-2">Guest: ${id}</h3>`
+
+list.forEach(t=>{
+
+container.innerHTML+=createCard(
+t.itemName,t.qty,t.total,t.dateTime,t.status,t.notes)
+
+})
+
+container.innerHTML+=`<hr class="my-4">`
+
+})
+
+}
+
+
+/* -----------------------------
+MENU MANAGEMENT
+----------------------------- */
+
+function getMenu(){
+
+return JSON.parse(localStorage.getItem("canteen_menu")||"[]")
+
+}
+
+function saveMenu(menu){
+
+localStorage.setItem("canteen_menu",JSON.stringify(menu))
+
+renderMenuAdmin()
+
+}
+
+function renderMenuAdmin(){
+
+const list=document.getElementById("menuListAdmin")
+
+const menu=getMenu()
+
+list.innerHTML=""
+
+menu.forEach((item,index)=>{
+
+const div=document.createElement("div")
+
+div.className="flex justify-between border p-2 rounded"
+
+div.innerHTML=`
+
+<div>${item.name} – ₹${item.price}</div>
+
+<div class="flex gap-2">
+
+<button onclick="editItem(${index})"
+class="text-blue-600">Edit</button>
+
+<button onclick="deleteItem(${index})"
+class="text-red-600">Delete</button>
+
+</div>
+`
+
+list.appendChild(div)
+
+})
+
+}
+
+
+function addItem(){
+
+const name=document.getElementById("newName").value.trim()
+
+const price=parseInt(document.getElementById("newPrice").value)
+
+if(!name||!price)
+
+return alert("Enter valid name and price")
+
+const menu=getMenu()
+
+menu.push({id:"m"+Date.now(),name,price})
+
+saveMenu(menu)
+
+document.getElementById("newName").value=""
+document.getElementById("newPrice").value=""
+
+}
+
+
+function deleteItem(index){
+
+const menu=getMenu()
+
+menu.splice(index,1)
+
+saveMenu(menu)
+
+}
+
+
+function editItem(index){
+
+const menu=getMenu()
+
+const newPrice=prompt("Enter new price",menu[index].price)
+
+if(!newPrice) return
+
+menu[index].price=parseInt(newPrice)
+
+saveMenu(menu)
+
+}
+
+
+/* -----------------------------
+INITIAL LOAD
+----------------------------- */
+
+function refreshDashboard(){
+
+loadStudentTxns()
+loadFacultyTxns()
+loadGuestTxns()
+
+}
+
+refreshDashboard()
+
+renderMenuAdmin()
+
+/* AUTO REFRESH */
+
+setInterval(refreshDashboard,3000)
+
+</script>
+
+</body>
+</html>
